@@ -62,3 +62,10 @@ Nome, provas, meta, zonas de FC, lugares e links do Strava/Garmin (`strava`, `ga
 - Mapa: tiles da Esri (sem chave).
 
 Pra atualizar sozinho: em **Settings → Git → Deploy Hooks**, crie um hook pra `main` e salve a URL como segredo `VERCEL_DEPLOY_HOOK` no GitHub.
+
+### Ao vivo, fotos e coach
+
+- `/api/live` busca os últimos treinos do Strava a cada visita (cache de 5 min). Treino novo aparece sem redeploy.
+- `/photos` mostra as fotos dos seus treinos no Strava.
+- Na Agenda, depois da senha, o **Coach** compara o último treino com seu histórico e sugere ajustes para as próximas 2 semanas. Precisa de `ANTHROPIC_API_KEY` na Vercel.
+- Tudo isso precisa de `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e `STRAVA_REFRESH_TOKEN` na Vercel (o token sai de `npm run auth`).

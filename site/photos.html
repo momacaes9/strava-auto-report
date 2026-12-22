@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photos · Training Agora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--cb:#4B9CD3;--sky:#e8f2fa;--navy:#13294B;--mute:#5d7290;--line:#d6e4f1}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 Figtree,system-ui,sans-serif;color:#16263f;background:#fff}
+.w{max-width:1240px;margin:auto;padding:0 16px}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line)}nav .w{display:flex;gap:12px;align-items:center;height:60px}
+nav a{color:var(--navy);text-decoration:none;font:800 18px Cinzel,serif;margin-right:auto}.btn{font:600 15px Figtree;background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.meander{height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cpath d='M0 16h6V4h18v10h-8V8h-4v8h24' fill='none' stroke='%234B9CD3' stroke-width='2'/%3E%3C/svg%3E") repeat-x}
+header{background:linear-gradient(180deg,var(--sky),#fff);padding:40px 0 26px}h1{font:800 clamp(36px,6vw,60px)/1 Cinzel,serif;color:var(--navy);margin:0 0 8px}.sub{color:var(--mute);margin:0}
+.grid{columns:4 260px;column-gap:12px;padding:28px 0 60px}
+figure{break-inside:avoid;margin:0 0 12px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+figure img{width:100%;display:block;background:var(--sky)}figcaption{padding:10px 12px;font-size:14px;color:var(--mute)}figcaption b{display:block;color:var(--navy)}
+.empty{background:var(--sky);border-radius:16px;padding:28px;color:var(--navy);column-span:all}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}dialog::backdrop{background:rgba(19,41,75,.85)}dialog img{max-width:96vw;max-height:86vh;border-radius:12px;display:block}dialog p{color:#fff;text-align:center;margin:8px 0 0}
+</style></head><body>
+<nav><div class="w"><a href="/">← <span id="back">Dashboard</span></a><button class="btn" id="lang">PT</button></div></nav>
+<header><div class="w"><h1 id="h">Photos</h1><p class="sub" id="sub"></p></div></header><div class="meander"></div>
+<main class="w"><div class="grid" id="grid"></div></main>
+<dialog id="big"><img id="bigimg" alt=""><p id="bigcap"></p></dialog>
+<script>{
+const I={en:{h:'Photos',sub:'Every photo from my Strava activities, newest first.',back:'Dashboard',none:'No photos yet. They appear here once Strava is connected on Vercel (STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN).',load:'Loading photos…'},
+pt:{h:'Fotos',sub:'Todas as fotos dos meus treinos no Strava, das mais novas para as mais antigas.',back:'Painel',none:'Ainda sem fotos. Elas aparecem aqui quando o Strava estiver conectado na Vercel (STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN).',load:'Carregando fotos…'}};
+let L=(()=>{try{return localStorage.getItem('lang')}catch{}})()||'en',P=null;const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){const t=I[L];document.documentElement.lang=L;$('h').textContent=t.h;$('sub').textContent=t.sub;$('back').textContent=t.back;$('lang').textContent=L==='pt'?'EN':'PT';
+  if(!P){$('grid').innerHTML=`<p class="empty">${t.load}</p>`;return}
+  $('grid').innerHTML=P.length?P.map((p,i)=>`<figure data-i="${i}"><img loading="lazy" src="${esc(p.url)}" alt="${esc(p.cap||p.n)}" ${p.w?`width="${p.w}" height="${p.h}"`:''}><figcaption><b>${esc(p.n)}</b>${esc(new Date(p.d).toLocaleDateString(L==='pt'?'pt-BR':'en-US',{day:'2-digit',month:'short',year:'numeric'}))}${p.city?` · ${esc(p.city)}`:''}</figcaption></figure>`).join(''):`<p class="empty">${t.none}</p>`}
+$('grid').onclick=e=>{const f=e.target.closest('figure');if(!f)return;const p=P[+f.dataset.i];$('bigimg').src=p.url;$('bigcap').textContent=`${p.n}${p.cap?' — '+p.cap:''}`;$('big').showModal()};
+$('big').onclick=()=>$('big').close();
+$('lang').onclick=()=>{L=L==='pt'?'en':'pt';try{localStorage.setItem('lang',L)}catch{}draw()};
+draw();fetch('/api/photos').then(r=>r.json()).then(j=>{P=(j.photos||[]).sort((a,b)=>b.d.localeCompare(a.d));draw()}).catch(()=>{P=[];draw()});
+}</script></body></html>
