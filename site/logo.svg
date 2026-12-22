@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 96" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <!-- wing: one feathered wing sweeping up and back from the heel -->
+  <path d="M50 48 C46 30 32 14 8 4 C12 10 14 14 15 17 C10 17 6 18 3 20 C9 23 13 25 15 27 C10 28 7 30 5 33 C12 35 17 36 20 38 C16 40 14 42 13 45 C22 45 30 45 34 47 C32 49 31 51 31 53 C38 51 44 50 50 48 Z" fill="#fff" stroke="#13294B" stroke-width="2.4"/>
+  <g stroke="#7BAFD4" stroke-width="1.6">
+    <path d="M46 44 C38 30 28 20 14 12"/><path d="M44 46 C34 36 24 28 12 24"/><path d="M42 48 C32 42 24 38 16 36"/><path d="M42 50 C36 48 30 47 24 46"/>
+  </g>
+  <!-- sole -->
+  <path d="M30 72 H116 Q122 72 120 80 Q118 86 110 86 H34 Q26 86 26 79 Q26 72 30 72 Z" fill="#fff" stroke="#13294B" stroke-width="2.4"/>
+  <path d="M30 82 H118" stroke="#C9A35A" stroke-width="3"/>
+  <!-- upper -->
+  <path d="M32 72 C30 60 34 50 44 46 L58 42 C64 40 68 34 74 34 C80 34 84 40 88 46 C96 52 108 56 114 62 Q120 66 118 72 Z" fill="#CFE3F3" stroke="#13294B" stroke-width="2.4"/>
+  <!-- collar and heel tab -->
+  <path d="M44 46 C48 40 56 38 60 41" stroke="#13294B" stroke-width="2.4"/>
+  <path d="M45 47 C49 43 55 42 58 43 L57 48 C52 48 48 50 46 52 Z" fill="#2F6FA8" stroke="#13294B" stroke-width="1.6"/>
+  <!-- toe cap -->
+  <path d="M98 56 C106 58 114 62 117 68" stroke="#13294B" stroke-width="1.8"/>
+  <!-- laces -->
+  <g stroke="#13294B" stroke-width="1.8"><path d="M70 40 l6 -3"/><path d="M75 45 l6 -3"/><path d="M80 50 l6 -3"/><path d="M85 55 l6 -3"/></g>
+  <!-- gold swirl on the side -->
+  <path d="M50 66 C56 54 70 52 74 60 C77 66 70 70 66 66 C63 63 66 59 69 61" stroke="#C9A35A" stroke-width="3"/>
+</svg>
