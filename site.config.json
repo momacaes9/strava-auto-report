@@ -1,16 +1,25 @@
 {
-  "name": "Monica",
-  "handle": "momacaes9",
-  "tagline": "Natação · Bike · Corrida · desde 2026",
-  "goal": { "title": "IRONMAN 70.3 antes dos 20", "detail": "1,9 km natação · 90 km bike · 21,1 km corrida" },
+  "name": "Monica Macaes",
+  "tagline": { "en": "Swim · Bike · Run · since 2026", "pt": "Natação · Bike · Corrida · desde 2026" },
+  "strava": "",
+  "garmin": "",
+  "goal": {
+    "title": { "en": "IRONMAN 70.3 before 20", "pt": "IRONMAN 70.3 antes dos 20" },
+    "detail": { "en": "1.9 km swim · 90 km bike · 21.1 km run", "pt": "1,9 km natação · 90 km bike · 21,1 km corrida" }
+  },
   "races": [
-    { "name": "Sydney Half Marathon", "place": "Sydney, Austrália", "date": "2027-05-16", "detail": "21,1 km · próxima corrida", "note": "confirme a data em site.config.json" }
+    {
+      "name": "Sydney Half Marathon", "date": "2027-05-16", "km": 21.1,
+      "place": { "en": "Sydney, Australia", "pt": "Sydney, Austrália" },
+      "detail": { "en": "21.1 km · next race", "pt": "21,1 km · próxima prova" },
+      "note": { "en": "check the date in site.config.json", "pt": "confirme a data em site.config.json" }
+    }
   ],
   "hrZones": [140, 155, 168, 180],
   "places": {
-    "Sao Paulo": [-23.5505, -46.6333, "Brasil"],
-    "Chapel Hill": [35.9132, -79.0558, "Estados Unidos"],
-    "Vance County": [36.3646, -78.4084, "Estados Unidos"]
+    "Sao Paulo": [-23.5505, -46.6333, "Brazil"],
+    "Chapel Hill": [35.9132, -79.0558, "USA"],
+    "Vance County": [36.3646, -78.4084, "USA"]
   },
   "home": "Chapel Hill"
 }

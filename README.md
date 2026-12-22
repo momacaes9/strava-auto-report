@@ -41,25 +41,24 @@ Inspirado na parte de "nomes e descrições automáticos" do [Strava-Dashboard](
 
 Se o Strava invalidar o token ("token refresh failed"), rode `npm run auth` de novo e atualize o segredo `STRAVA_REFRESH_TOKEN`.
 
-## Site: Ágora dos treinos
+## Site: Training Agora / Ágora dos treinos
 
-`site/` é um painel em azul Carolina e branco, com tema grego. Mostra totais, a contagem regressiva pra próxima prova e a meta do 70.3, constância (mapa de dias), volume semanal/mensal, cada esporte, rotina (horário, dia da semana, meses), coração (zonas, ritmo × FC, FC por mês, eficiência aeróbica), recordes, geografia (mapa) e treinos recentes. Unidade km/mi no topo.
+`site/` é um painel em azul Carolina e branco, com tema grego, em **inglês e português** (botão EN/PT) e em km ou milhas. Seções: próxima prova e meta do 70.3, **agenda de treinos**, constância, volume, esportes, rotina, coração, recordes, **geografia com os percursos** e treinos recentes.
 
-Nome, provas, meta, zonas de FC e lugares (com coordenadas) ficam em `site.config.json`.
+O site é público. **A senha só serve pra editar a agenda.**
 
-### Dados
+Nome, provas, meta, zonas de FC, lugares e links do Strava/Garmin (`strava`, `garmin`) ficam em `site.config.json`.
 
-- **Garmin (hoje):** exporte em Garmin Connect → Atividades → Exportar CSV, salve como `data/garmin-activities.csv` e rode `node scripts/garmin-import.mjs`. Isso gera `site/data.json`. Faça commit e push.
-- **Strava (depois):** com as chaves do Strava na Vercel, cada build gera `site/data.json` direto do Strava.
+### Agenda (senha + armazenamento)
 
-### Login
+1. Na Vercel, abra o projeto → **Settings → Environments → Production** → adicione `SITE_PASSWORD` (Sensitive).
+2. Aba **Storage → Create → Blob**, crie e conecte ao projeto. Isso cria `BLOB_READ_WRITE_TOKEN` sozinho.
+3. **Redeploy.** No site: Agenda → **Editar** → senha → **+ Adicionar** em qualquer dia. Os treinos feitos aparecem marcados com ✓ sozinhos.
 
-O site inteiro fica atrás de uma página de senha (`/login`). A senha **não fica no código**: cadastre a variável `SITE_PASSWORD` na Vercel. O login vale 30 dias por aparelho; trocar a senha desconecta todo mundo.
+### Dados e mapa
 
-### Publicar na Vercel (o repositório continua privado)
+- **Garmin:** Garmin Connect → Atividades → role até o fim → Exportar CSV. Salve como `data/garmin-activities.csv`. Para os percursos, exporte cada atividade como GPX (⚙ → Exportar para GPX) em `data/gpx/`. Depois rode `node scripts/garmin-import.mjs`, faça commit e push.
+- **Strava:** com `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e `STRAVA_REFRESH_TOKEN` na Vercel, cada build busca as atividades e os percursos do Strava sozinho.
+- Mapa: tiles da Esri (sem chave).
 
-1. Em https://vercel.com/new, importe `strava-auto-report`. O `vercel.json` já configura tudo; não mude nada.
-2. Em **Settings → Environment Variables**, cadastre `SITE_PASSWORD` (obrigatória) e, quando tiver, `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e `STRAVA_REFRESH_TOKEN`. Marque como Sensitive e faça **Redeploy**.
-3. Pra atualizar sozinho: em **Settings → Git → Deploy Hooks**, crie um hook pra `main` e salve a URL como segredo `VERCEL_DEPLOY_HOOK` no GitHub. O workflow **Refresh site** chama o hook a cada 3 horas.
-
-Pra ver localmente (sem login): `npx serve site`.
+Pra atualizar sozinho: em **Settings → Git → Deploy Hooks**, crie um hook pra `main` e salve a URL como segredo `VERCEL_DEPLOY_HOOK` no GitHub.
