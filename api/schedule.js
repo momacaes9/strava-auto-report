@@ -1,17 +1,19 @@
 // The training schedule, stored as one JSON file in Vercel Blob.
 // Anyone can read it; only the editor (password cookie) can save it.
-import { put, head } from "@vercel/blob";
+import { put, get } from "@vercel/blob";
 import { isEditor } from "./_token.js";
 
 const PATH = "schedule.json";
+// A private store (the Vercel default) keeps the file unreadable except through this API.
+const hasStore = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 const SPORTS = new Set(["run", "ride", "swim", "strength", "walk", "other", "rest"]);
 
 export async function GET() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return Response.json({ days: {}, storage: false });
+  if (!hasStore()) return Response.json({ days: {}, storage: false });
   try {
-    const { url } = await head(PATH);
-    const r = await fetch(`${url}?v=${Date.now()}`, { cache: "no-store" });
-    return Response.json({ ...(await r.json()), storage: true }, { headers: { "cache-control": "no-store" } });
+    const r = await get(PATH, { access: "private", useCache: false });
+    const data = r?.stream ? await new Response(r.stream).json() : { days: {} };
+    return Response.json({ ...data, storage: true }, { headers: { "cache-control": "no-store" } });
   } catch {
     return Response.json({ days: {}, storage: true }); // nothing saved yet
   }
@@ -19,7 +21,7 @@ export async function GET() {
 
 export async function PUT(request) {
   if (!(await isEditor(request))) return Response.json({ error: "locked" }, { status: 401 });
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return Response.json({ error: "no_storage" }, { status: 503 });
+  if (!hasStore()) return Response.json({ error: "no_storage" }, { status: 503 });
   const body = await request.json().catch(() => null);
   if (!body || typeof body.days !== "object") return Response.json({ error: "bad" }, { status: 400 });
   // keep only well-formed sessions, with short text
@@ -33,7 +35,7 @@ export async function PUT(request) {
     if (clean.length) days[d] = clean;
   }
   await put(PATH, JSON.stringify({ days, updated: new Date().toISOString() }), {
-    access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json", cacheControlMaxAge: 60,
+    access: "private", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json",
   });
   return Response.json({ ok: true });
 }

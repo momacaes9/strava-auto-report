@@ -205,7 +205,7 @@ SP:{run:'Corrida',ride:'Bike',swim:'Natação',walk:'Caminhada',strength:'Força
 planned:'Planejado',donew:'Feito',hrs:'h',wrong:'Senha incorreta.',nopw:'A senha do site ainda não foi definida (SITE_PASSWORD na Vercel).',nostore:'Para salvar, conecte um Vercel Blob ao projeto.',
 saved:'Salvo.',savefail:'Não deu para salvar. Tente de novo.',offline:'Sem conexão. Tente de novo.',hint:'Toque em + Adicionar num dia para planejar um treino.',unlocked:'Edição liberada neste aparelho.',logout:'Bloquear'}};
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-let LANG=store.get('lang')||((navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en');
+let LANG=store.get('lang')||'en';
 let MI=store.get('units')?store.get('units')==='mi':LANG==='en';
 const t=(k,...a)=>{const v=I[LANG][k]??I.en[k];return typeof v==='function'?v(...a):v};
 const SPK=['run','ride','swim','walk','strength','other'];
