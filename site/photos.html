@@ -16,20 +16,21 @@ figure img{width:100%;display:block;background:var(--sky)}figcaption{padding:10p
 .empty{background:var(--sky);border-radius:16px;padding:28px;color:var(--navy);column-span:all}
 dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}dialog::backdrop{background:rgba(19,41,75,.85)}dialog img{max-width:96vw;max-height:86vh;border-radius:12px;display:block}dialog p{color:#fff;text-align:center;margin:8px 0 0}
 </style></head><body>
-<nav><div class="w"><a href="/">← <span id="back">Dashboard</span></a><button class="btn" id="lang">PT</button></div></nav>
-<header><div class="w"><h1 id="h">Photos</h1><p class="sub" id="sub"></p></div></header><div class="meander"></div>
+<nav><div class="w"><a href="/">← <span id="back">Dashboard</span></a><button class="btn" id="lang" style="display:flex;gap:6px;align-items:center"></button></div></nav>
+<header><div class="w"><h1 id="h">Photos</h1><p class="sub" id="sub"></p></div></header><div style="height:8px;background:repeating-conic-gradient(#13294B 0 25%,#fff 0 50%) 0 0/8px 8px"></div>
 <main class="w"><div class="grid" id="grid"></div></main>
 <dialog id="big"><img id="bigimg" alt=""><p id="bigcap"></p></dialog>
 <script>{
-const I={en:{h:'Photos',sub:'Every photo from my Strava activities, newest first.',back:'Dashboard',none:'No photos yet. They appear here once Strava is connected on Vercel (STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN).',load:'Loading photos…'},
-pt:{h:'Fotos',sub:'Todas as fotos dos meus treinos no Strava, das mais novas para as mais antigas.',back:'Painel',none:'Ainda sem fotos. Elas aparecem aqui quando o Strava estiver conectado na Vercel (STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN).',load:'Carregando fotos…'}};
+const I={en:{h:'Photos',sub:'Moments from my workouts on Strava, newest first.',back:'Dashboard',none:'No photos yet. They appear here once Strava is connected on Vercel (STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN).',load:'Loading photos…'},
+pt:{h:'Fotos',sub:'Momentos dos meus treinos no Strava, dos mais novos para os mais antigos.',back:'Painel',none:'Ainda sem fotos. Elas aparecem aqui quando o Strava estiver conectado na Vercel (STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN).',load:'Carregando fotos…'}};
 let L=(()=>{try{return localStorage.getItem('lang')}catch{}})()||'en',P=null;const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function draw(){const t=I[L];document.documentElement.lang=L;$('h').textContent=t.h;$('sub').textContent=t.sub;$('back').textContent=t.back;$('lang').textContent=L==='pt'?'EN':'PT';
+function draw(){const t=I[L];document.documentElement.lang=L;$('h').textContent=t.h;$('sub').textContent=t.sub;$('back').textContent=t.back;$('lang').innerHTML=L==='pt'?'<svg width="20" height="14" viewBox="0 0 38 26"><rect width="38" height="26" fill="#fff"/><path d="M0 1h38M0 5h38M0 9h38M0 13h38M0 17h38M0 21h38M0 25h38" stroke="#B22234" stroke-width="2"/><rect width="16" height="14" fill="#3C3B6E"/></svg>EN':'<svg width="20" height="14" viewBox="0 0 38 26"><rect width="38" height="26" fill="#009C3B"/><path d="M19 3 35 13 19 23 3 13z" fill="#FFDF00"/><circle cx="19" cy="13" r="6" fill="#002776"/></svg>PT';
   if(!P){$('grid').innerHTML=`<p class="empty">${t.load}</p>`;return}
-  $('grid').innerHTML=P.length?P.map((p,i)=>`<figure data-i="${i}"><img loading="lazy" src="${esc(p.url)}" alt="${esc(p.cap||p.n)}" ${p.w?`width="${p.w}" height="${p.h}"`:''}><figcaption><b>${esc(p.n)}</b>${esc(new Date(p.d).toLocaleDateString(L==='pt'?'pt-BR':'en-US',{day:'2-digit',month:'short',year:'numeric'}))}${p.city?` · ${esc(p.city)}`:''}</figcaption></figure>`).join(''):`<p class="empty">${t.none}</p>`}
+  $('grid').innerHTML=P.length?P.map((p,i)=>`<figure data-i="${i}"><img loading="lazy" src="${esc(p.url)}" alt="${esc(p.cap||p.n)}" ${p.w?`width="${p.w}" height="${p.h}"`:''}><figcaption><b>${esc(p.n)}</b>${esc(new Date(p.d.slice(0,10)+'T12:00').toLocaleDateString(L==='pt'?'pt-BR':'en-US',{day:'2-digit',month:'short',year:'numeric'}))}${p.city?` · ${esc(p.city)}`:''}</figcaption></figure>`).join(''):`<p class="empty">${t.none}</p>`}
 $('grid').onclick=e=>{const f=e.target.closest('figure');if(!f)return;const p=P[+f.dataset.i];$('bigimg').src=p.url;$('bigcap').textContent=`${p.n}${p.cap?' — '+p.cap:''}`;$('big').showModal()};
 $('big').onclick=()=>$('big').close();
 $('lang').onclick=()=>{L=L==='pt'?'en':'pt';try{localStorage.setItem('lang',L)}catch{}draw()};
-draw();fetch('/api/photos').then(r=>r.json()).then(j=>{P=(j.photos||[]).sort((a,b)=>b.d.localeCompare(a.d));draw()}).catch(()=>{P=[];draw()});
+draw();const local=()=>fetch('photos/photos.json').then(r=>r.json()).catch(()=>[]);
+fetch('/api/photos').then(r=>r.json()).then(j=>j.photos?.length?j.photos:local()).catch(local).then(ps=>{P=ps.sort((a,b)=>b.d.localeCompare(a.d));draw()});
 }</script></body></html>
