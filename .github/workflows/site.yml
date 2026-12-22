@@ -1,14 +1,8 @@
 name: Build site
 
+# Manual only: GitHub Pages needs a public repo (or a paid plan) on this account.
+# To turn the automatic triggers back on, restore schedule / workflow_run / push here.
 on:
-  schedule:
-    - cron: "23 */3 * * *"   # every 3 hours
-  workflow_run:
-    workflows: [Strava auto report]
-    types: [completed]
-  push:
-    branches: [main]
-    paths: [site/**, site.config.json, src/export.mjs]
   workflow_dispatch:
 
 permissions:
