@@ -1,25 +1,122 @@
 {
   "name": "Monica Macaes",
-  "tagline": { "en": "Swim · Bike · Run · since 2026", "pt": "Natação · Bike · Corrida · desde 2026" },
-  "strava": "",
+  "tagline": {
+    "en": "Swim · Bike · Run · since 2026",
+    "pt": "Natação · Bike · Corrida · desde 2026"
+  },
+  "strava": "https://www.strava.com/athletes/1623054024",
   "garmin": "",
   "goal": {
-    "title": { "en": "IRONMAN 70.3 before 20", "pt": "IRONMAN 70.3 antes dos 20" },
-    "detail": { "en": "1.9 km swim · 90 km bike · 21.1 km run", "pt": "1,9 km natação · 90 km bike · 21,1 km corrida" }
+    "title": {
+      "en": "IRONMAN 70.3 before 20",
+      "pt": "IRONMAN 70.3 antes dos 20"
+    },
+    "detail": {
+      "en": "1.9 km swim · 90 km bike · 21.1 km run",
+      "pt": "1,9 km natação · 90 km bike · 21,1 km corrida"
+    }
   },
   "races": [
     {
-      "name": "Sydney Half Marathon", "date": "2027-05-16", "km": 21.1,
-      "place": { "en": "Sydney, Australia", "pt": "Sydney, Austrália" },
-      "detail": { "en": "21.1 km · next race", "pt": "21,1 km · próxima prova" },
-      "note": { "en": "check the date in site.config.json", "pt": "confirme a data em site.config.json" }
+      "name": "Sydney Half Marathon",
+      "date": "2027-05-16",
+      "km": 21.1,
+      "place": {
+        "en": "Sydney, Australia",
+        "pt": "Sydney, Austrália"
+      },
+      "detail": {
+        "en": "21.1 km · next race",
+        "pt": "21,1 km · próxima prova"
+      },
+      "note": {
+        "en": "check the date in site.config.json",
+        "pt": "confirme a data em site.config.json"
+      }
     }
   ],
-  "hrZones": [140, 155, 168, 180],
+  "hrZones": [
+    140,
+    155,
+    168,
+    180
+  ],
   "places": {
-    "Sao Paulo": [-23.5505, -46.6333, "Brazil"],
-    "Chapel Hill": [35.9132, -79.0558, "USA"],
-    "Vance County": [36.3646, -78.4084, "USA"]
+    "Chapel Hill": [
+      35.9132,
+      -79.0558,
+      "USA",
+      "city"
+    ],
+    "Durham": [
+      35.994,
+      -78.8986,
+      "USA",
+      "city"
+    ],
+    "Memphis": [
+      35.1495,
+      -90.049,
+      "USA",
+      "city"
+    ],
+    "Vance County": [
+      36.3646,
+      -78.4084,
+      "USA",
+      "countryside"
+    ],
+    "Sao Paulo": [
+      -23.5874,
+      -46.6576,
+      "Brazil",
+      "city"
+    ],
+    "Riviera": [
+      -23.7935,
+      -46.027,
+      "Brazil",
+      "beach"
+    ],
+    "Ilhabela": [
+      -23.7781,
+      -45.3581,
+      "Brazil",
+      "beach"
+    ],
+    "Campos do Jordao": [
+      -22.7394,
+      -45.5914,
+      "Brazil",
+      "mountain"
+    ],
+    "Joanopolis": [
+      -22.9303,
+      -46.2747,
+      "Brazil",
+      "mountain"
+    ]
   },
-  "home": "Chapel Hill"
+  "home": "Chapel Hill",
+  "placeNames": {
+    "Sao Paulo": "São Paulo · Ibirapuera",
+    "Riviera": "Riviera de São Lourenço",
+    "Campos do Jordao": "Campos do Jordão",
+    "Joanopolis": "Joanópolis"
+  },
+  "spots": [
+    {
+      "place": "Campos do Jordao",
+      "n": "warming up | campos de jordão",
+      "d": "2026-12-18"
+    },
+    {
+      "place": "Ilhabela",
+      "n": "Ilhabela"
+    },
+    {
+      "place": "Riviera",
+      "n": "beach bike in a hot day"
+    }
+  ]
 }

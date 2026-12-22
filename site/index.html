@@ -124,7 +124,9 @@ footer{background:var(--navy);color:#c9d8ea;padding:34px 0 44px;font-size:14px}f
 <div class="card"><h3 data-i="hrm_h"></h3><p class="k" id="hrmk"></p><svg class="chart" id="hrm" height="200"></svg></div>
 <div class="card"><h3 data-i="eff_h"></h3><p class="k" id="effk"></p><svg class="chart" id="eff" height="200"></svg></div></div></section>
 
-<section id="records"><div class="head"><div><h2 data-i="rec_h"></h2><p class="lead" data-i="rec_l"></p></div></div><div class="grid" id="highs"></div></section>
+<section id="records"><div class="head"><div><h2 data-i="rec_h"></h2><p class="lead" data-i="rec_l"></p></div></div>
+<h3 style="color:var(--navy);margin:0 0 10px" data-i="rtypes"></h3><div class="grid" id="rcats" style="margin-bottom:16px"></div>
+<div class="two"><div class="grid" id="highs"></div><div class="card" id="bests"></div></div></section>
 
 <section id="geography"><div class="head"><div><h2 data-i="geo_h"></h2><p class="lead" data-i="geo_l"></p></div><div class="chips" id="gchips"></div></div>
 <div class="grid" id="geok" style="margin-bottom:14px"></div>
@@ -152,7 +154,7 @@ footer{background:var(--navy);color:#c9d8ea;padding:34px 0 44px;font-size:14px}f
 
 <script src="vendor/leaflet.js"></script>
 <script>{
-const I={en:{n_race:'Race',n_sched:'Schedule',n_cons:'Consistency',n_vol:'Volume',n_sports:'Sports',n_rout:'Routine',n_heart:'Heart',n_rec:'Records',n_geo:'Geography',n_recent:'Recent',
+const I={en:{rtypes:'Run types',rt_easy:'Easy / recovery',rt_steady:'Steady',rt_fast:'Fast (under 6:15/km)',rt_long:'Long (9 km+)',rt_tread:'Treadmill',bestp:'best',bests_h:'Best efforts · Strava',bests_l:'Fastest times for each distance, from your Strava profile.',cat_beach:'Beach',cat_mountain:'Mountains',cat_city:'City',cat_countryside:'Countryside',n_race:'Race',n_sched:'Schedule',n_cons:'Consistency',n_vol:'Volume',n_sports:'Sports',n_rout:'Routine',n_heart:'Heart',n_rec:'Records',n_geo:'Geography',n_recent:'Recent',
 race_h:'Road to the next race',race_l:'The next race, the big goal and how much you have trained lately.',
 sch_h:'Training schedule',sch_l:'The plan for each day. Done workouts are checked off automatically from your activities.',today:'Today',edit:'Edit',editing:'Done editing',
 cons_h:'Consistency',cons_l:'Each square is a day since you started. Tap a day to see its workouts.',vol_h:'Volume',vol_l:'How much you trained per week or month, stacked by sport. Tap a sport in the legend to hide it.',
@@ -178,7 +180,7 @@ wk:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],mo:['Jan','Feb','Mar','Apr','May'
 SP:{run:'Run',ride:'Bike',swim:'Swim',walk:'Walk',strength:'Strength',other:'Other',rest:'Rest'},
 planned:'Planned',donew:'Done',hrs:'h',wrong:'Wrong password.',nopw:'The site password is not set yet (SITE_PASSWORD on Vercel).',nostore:'Saving needs a Vercel Blob store connected to the project.',
 saved:'Saved.',savefail:'Could not save. Try again.',offline:'No connection. Try again.',hint:'Tap + Add on a day to plan a session.',unlocked:'Editing unlocked on this device.',logout:'Lock'},
-pt:{n_race:'Prova',n_sched:'Agenda',n_cons:'Constância',n_vol:'Volume',n_sports:'Esportes',n_rout:'Rotina',n_heart:'Coração',n_rec:'Recordes',n_geo:'Geografia',n_recent:'Recentes',
+pt:{rtypes:'Tipos de corrida',rt_easy:'Leve / recuperação',rt_steady:'Moderada',rt_fast:'Rápida (abaixo de 6:15/km)',rt_long:'Longa (9 km+)',rt_tread:'Esteira',bestp:'melhor',bests_h:'Melhores marcas · Strava',bests_l:'Seus tempos mais rápidos em cada distância, do perfil do Strava.',cat_beach:'Praia',cat_mountain:'Montanha',cat_city:'Cidade',cat_countryside:'Interior',n_race:'Prova',n_sched:'Agenda',n_cons:'Constância',n_vol:'Volume',n_sports:'Esportes',n_rout:'Rotina',n_heart:'Coração',n_rec:'Recordes',n_geo:'Geografia',n_recent:'Recentes',
 race_h:'Rumo à próxima prova',race_l:'A próxima corrida, a grande meta e quanto você tem treinado.',
 sch_h:'Agenda de treinos',sch_l:'O plano de cada dia. Os treinos feitos são marcados sozinhos a partir das suas atividades.',today:'Hoje',edit:'Editar',editing:'Concluir edição',
 cons_h:'Constância',cons_l:'Cada quadrado é um dia desde que você começou. Toque num dia para ver os treinos.',vol_h:'Volume',vol_l:'Quanto você treinou por semana ou mês, empilhado por esporte. Toque num esporte da legenda para escondê-lo.',
@@ -357,27 +359,36 @@ function heart(){const used=['run','ride','swim'].filter(s=>acts.some(a=>a.s===s
   const ks=Object.keys(byM).sort(),hp=ks.map(k=>[mon(k),byM[k].s/byM[k].t]);line($('hrm'),hp,v=>Math.round(v),'#e2574c');$('hrmk').textContent=hp.length>1?t('hrfrom',Math.round(hp[0][1]),Math.round(hp.at(-1)[1])):t('hrw');
   const ep=ks.filter(k=>byM[k].b).map(k=>[mon(k),byM[k].d/byM[k].b]);line($('eff'),ep,v=>nf(v,2),'#4B9CD3');
   $('effk').textContent=ep.length>1?t('eff',`${ep.at(-1)[1]>=ep[0][1]?'+':''}${nf((ep.at(-1)[1]/ep[0][1]-1)*100,1)}%`,ep[0][0]):t('effd')}
+function cats(){const R=acts.filter(a=>a.s==='run'&&a.km>=.8&&a.mt);const k=a=>{const n=(a.n||'').toLowerCase();if(a.in||/treadmill|esteira/.test(n))return'tread';if(a.km>=9)return'long';if(/easy|chill|stroll|recovery|study|starbucks/.test(n)||a.mt/a.km>396)return'easy';return a.mt/a.km<375?'fast':'steady'};
+  const col={easy:'#7BAFD4',steady:'#4B9CD3',fast:'#e2574c',long:'#13294B',tread:'#8a79d6'};
+  return['easy','steady','fast','long','tread'].map(c=>{const xs=R.filter(a=>k(a)===c);return{k:c,c:col[c],n:xs.length,km:sum(xs,'km'),mt:sum(xs,'mt'),best:[...xs].sort((a,b)=>pace(a)-pace(b))[0]}})}
 function records(){const by=(s,f,min=0)=>acts.filter(a=>(!s||a.s===s)&&a.km>=min).sort(f)[0];
   const W={};acts.forEach(a=>{const k=local(monday(new Date(day(a.d)+'T12:00')));W[k]=(W[k]||0)+a.et});const bw=Object.entries(W).sort((a,b)=>b[1]-a[1])[0];
-  const L=[[t('r_lrun'),by('run',(a,b)=>b.km-a.km),a=>`${nf(dist(a.km),1)} ${U()}`],[t('r_brun'),by('run',(a,b)=>pace(a)-pace(b),1.5),a=>paceTxt('run',a.km,a.mt)],[t('r_lride'),by('ride',(a,b)=>b.km-a.km),a=>`${nf(dist(a.km),1)} ${U()}`],
+  const L=[[t('r_lrun'),by('run',(a,b)=>b.km-a.km),a=>`${nf(dist(a.km),1)} ${U()}`],[t('r_brun'),acts.filter(a=>a.s==='run'&&!a.in&&a.km>=1.5).sort((a,b)=>pace(a)-pace(b))[0],a=>paceTxt('run',a.km,a.mt)],[t('r_lride'),by('ride',(a,b)=>b.km-a.km),a=>`${nf(dist(a.km),1)} ${U()}`],
     [t('r_lswim'),by('swim',(a,b)=>b.km-a.km),a=>`${nf(a.km*1000)} m`],[t('r_climb'),by(null,(a,b)=>b.el-a.el),a=>a.el?`${nf(MI?a.el*3.281:a.el)} ${MI?'ft':'m'}`:''],[t('r_cal'),by(null,(a,b)=>(b.cal||0)-(a.cal||0)),a=>a.cal?`${nf(a.cal)} kcal`:''],[t('r_mx'),by(null,(a,b)=>(b.mx||0)-(a.mx||0)),a=>a.mx?`${a.mx} bpm`:'']].filter(x=>x[1]&&x[2](x[1]));
+  const B=D.strava?.best||[];$('bests').innerHTML=B.length?`<h3>${t('bests_h')}</h3><p class="k">${t('bests_l')}</p>`+B.map(([k,v])=>{const km={'400 m':.4,'1/2 mile':.8047,'1 km':1,'1 mile':1.609,'2 miles':3.219,'5 km':5,'10 km':10,'15 km':15}[k],sec=v.split(':').reduce((a,b)=>a*60+ +b,0);return`<div class="row"><span>${k}</span><b>${v} <span class="note">· ${mmss(sec/dist(km))} /${U()}</span></b></div>`}).join(''):'';
+  const C=cats();$('rcats').innerHTML=C.map(c=>`<div class="card" style="border-top:4px solid ${c.c}"><p class="k" style="margin:0">${t('rt_'+c.k)}</p><div class="big">${c.n?paceTxt('run',c.km,c.mt):'–'}</div><p class="note" style="margin:0">${c.n} ${t('acts').toLowerCase()} · ${c.best?`${t('bestp')} ${paceTxt('run',c.best.km,c.best.mt)} · ${esc(nm(c.best))}`:''}</p></div>`).join('');
   $('highs').innerHTML=L.map(([l,a,f])=>`<div class="card"><p class="k" style="margin:0">${l}</p><div class="big">${f(a)}</div><div>${esc(nm(a))}</div><p class="note" style="margin:0">${esc(fmtD(a.d))} · ${hm(a.mt)}</p></div>`).join('')+
     (bw?`<div class="card" style="background:var(--navy);border:0"><p class="k" style="margin:0;color:#b9cde3">${t('r_week')}</p><div class="big" style="color:#fff">${hm(bw[1])}</div><p class="note" style="margin:0;color:#b9cde3">${t('weekof')} ${esc(fmtD(bw[0]))}</p></div>`:'')}
 function geo(){const P=D.cfg.places||{},near=ll=>{let best=null,bd=1e9;for(const[c,v]of Object.entries(P)){const d=Math.hypot(v[0]-ll[0],v[1]-ll[1]);if(d<bd){bd=d;best=c}}return bd<.6?best:null};
+  const CT=c=>P[c]?.[3]||'city',PN=c=>D.cfg.placeNames?.[c]||c,ccol={city:'#4B9CD3',beach:'#f2a33a',mountain:'#6fbf8f',countryside:'#8a79d6'};
   const xs=acts.filter(a=>(a.ll||a.pts)&&(gSport==='all'||a.s===gSport)),G={};
   xs.forEach(a=>{const ll=a.ll||a.pts[0],c=(a.city&&P[a.city])?a.city:near(ll)||a.city||`${ll[0].toFixed(1)}, ${ll[1].toFixed(1)}`;(G[c]??={n:0,km:0,ll,cn:P[c]?.[2]||''});G[c].n++;G[c].km+=a.km});
-  const list=Object.entries(G).sort((a,b)=>b[1].n-a[1].n),countries=new Set(list.map(x=>x[1].cn).filter(Boolean)),routes=xs.filter(a=>a.pts?.length>1);
+  const list0=Object.entries(G).sort((a,b)=>b[1].n-a[1].n),list=list0,countries=new Set(list.map(x=>x[1].cn).filter(Boolean)),routes=xs.filter(a=>a.pts?.length>1);
   const hav=([x1,y1],[x2,y2])=>{const r=Math.PI/180,h=Math.sin((x2-x1)*r/2)**2+Math.cos(x1*r)*Math.cos(x2*r)*Math.sin((y2-y1)*r/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+  for(const sp of D.cfg.spots||[])if(P[sp.place]&&!list.some(x=>x[0]===sp.place))list.push([sp.place,{n:0,km:0,ll:P[sp.place].slice(0,2),cn:P[sp.place][2]}]);
   const far=list.length>1?Math.max(...list.flatMap(([,a])=>list.map(([,b])=>hav(a.ll,b.ll)))):0;
   const used=SPK.filter(s=>acts.some(a=>a.s===s&&(a.ll||a.pts)));
   $('gchips').innerHTML=['all',...used].map(s=>`<button class="chip" data-g="${s}" aria-pressed="${s===gSport}">${s==='all'?t('g_all'):SP(s)}</button>`).join('');
   $('geok').innerHTML=[[t('places'),list.length],[t('countries'),countries.size],[t('farthest'),`${nf(dist(far))} ${U()}`],[t('routes'),routes.length]].map(([l,v])=>`<div class="card"><p class="k" style="margin:0">${l}</p><div class="big">${v}</div></div>`).join('');
-  $('places').innerHTML=list.map(([c,g])=>`<div class="row"><span>${esc(c)}${g.cn?`, ${esc(g.cn)}`:''}</span><b>${g.n} · ${nf(dist(g.km),1)} ${U()}</b></div>`).join('')||`<p class="note">${t('noplace')}</p>`;
+  for(const sp of D.cfg.spots||[])if(!G[sp.place]&&P[sp.place])G[sp.place]={n:0,km:0,ll:P[sp.place].slice(0,2),cn:P[sp.place][2],spot:sp.n};
+  const byCat={};Object.entries(G).forEach(([c,g])=>(byCat[CT(c)]??=[]).push([c,g]));
+  $('places').innerHTML=['beach','mountain','city','countryside'].filter(k=>byCat[k]).map(k=>`<p class="eyebrow" style="margin:12px 0 2px;color:${ccol[k]}">${t('cat_'+k)}</p>`+byCat[k].sort((a,b)=>b[1].n-a[1].n).map(([c,g])=>`<div class="row"><span><i class="dot" style="background:${ccol[k]}"></i> ${esc(PN(c))}${g.cn?`, ${esc(g.cn)}`:''}</span><b>${g.n?`${g.n} · ${nf(dist(g.km),1)} ${U()}`:esc(g.spot||'')}</b></div>`).join('')).join('')||`<p class="note">${t('noplace')}</p>`;
   if(!window.L){$('map').textContent='Map unavailable.';return}
   if(!map){map=L.map('map',{scrollWheelZoom:false});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors'}).addTo(map)}
   layer?.remove();layer=L.featureGroup().addTo(map);const pop=a=>`<b>${esc(nm(a))}</b><br>${esc(fmtD(a.d))} · ${hm(a.mt)}${a.km?` · ${nf(dist(a.km),1)} ${U()}`:''}`;
   routes.forEach(a=>{L.polyline(a.pts,{color:'#fff',weight:6,opacity:.9}).addTo(layer);L.polyline(a.pts,{color:COL[a.s],weight:3.5}).bindPopup(pop(a)).addTo(layer)});
-  list.forEach(([c,g])=>L.circleMarker(g.ll,{radius:7+Math.sqrt(g.n)*3,color:'#13294B',weight:2,fillColor:'#4B9CD3',fillOpacity:routes.length?.35:.8}).bindPopup(`<b>${esc(c)}</b><br>${g.n} · ${nf(dist(g.km),1)} ${U()}`).addTo(layer));
+  Object.entries(G).forEach(([c,g])=>L.circleMarker(g.ll,{radius:7+Math.sqrt(g.n)*3,color:'#13294B',weight:2,fillColor:ccol[CT(c)],fillOpacity:.85}).bindPopup(`<b>${esc(PN(c))}</b> · ${t('cat_'+CT(c))}<br>${g.n?`${g.n} · ${nf(dist(g.km),1)} ${U()}`:esc(g.spot||'')}`).addTo(layer));
   const b=layer.getBounds();if(b.isValid())map.fitBounds(b,{padding:[30,30],maxZoom:13});else map.setView([20,-30],2)}
 function recent(){$('recentrows').innerHTML=[...D.acts].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,12).map(a=>`<tr><td>${esc(fmtD(a.d,{day:'2-digit',month:'short'}))}</td><td><span style="display:flex;gap:8px;align-items:center"><i class="dot" style="background:${COL[a.s]}"></i>${esc(nm(a))}</span></td><td>${a.km?nf(dist(a.km),a.s==='swim'?2:1):'–'}</td><td>${hm(a.mt)}</td><td class="hide-s">${a.hr??'–'}</td></tr>`).join('');
   const T={};acts.forEach(a=>T[a.s]=(T[a.s]||0)+a.et);const tot=Object.values(T).reduce((a,b)=>a+b,0)||1,el=$('donut'),W=el.clientWidth||300,H=260,cx=W/2,cy=H/2,R=100,r=64;svg(el,W,H);let a0=-Math.PI/2;
