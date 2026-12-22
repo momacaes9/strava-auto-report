@@ -43,10 +43,14 @@ Se o Strava invalidar o token ("token refresh failed"), rode `npm run auth` de n
 
 ## Site (painel de treinos)
 
-`site/` é um painel estático com os seus números do Strava: totais com comparações divertidas, contagem regressiva das provas, cada esporte, volume semanal, mapa de calor dos últimos 365 dias com sequências, zonas de FC, destaques e treinos recentes.
+`site/` é um painel estático com os seus números do Strava: totais com comparações divertidas, contagem regressiva das provas, cada esporte, volume semanal, mapa de calor dos últimos 365 dias com sequências, zonas de FC, destaques e treinos recentes. Seu nome, suas provas e suas zonas de FC ficam em `site.config.json`.
 
-- O workflow **Build site** exporta suas atividades para `site/data.json` e publica no GitHub Pages a cada 3 horas, depois de cada auto-report, e a cada mudança no site.
-- Ative uma vez: **Settings → Pages → Source: GitHub Actions**. Em conta gratuita, o Pages só funciona em repositório público. Os dados publicados ficam visíveis pra quem tiver o link.
-- Sem os segredos do Strava, o site abre com dados de demonstração.
-- Seu nome, suas provas e suas zonas de FC ficam em `site.config.json`.
-- Pra ver localmente: `node --env-file=.env.local src/export.mjs` e depois `npx serve site`.
+### Publicar na Vercel (o repositório continua privado)
+
+1. Em https://vercel.com/new, importe `strava-auto-report`. O `vercel.json` já diz tudo (sem framework, saída em `site/`); não mude nada.
+2. Em **Settings → Environment Variables**, cadastre `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e `STRAVA_REFRESH_TOKEN` (marque como Sensitive) e faça **Redeploy**. Sem elas, o site sai com dados de demonstração.
+3. Pra manter os dados frescos: em **Settings → Git → Deploy Hooks**, crie um hook pra `main`, copie a URL e salve como segredo `VERCEL_DEPLOY_HOOK` no GitHub (Settings → Secrets and variables → Actions). O workflow **Refresh site** chama esse hook a cada 3 horas e depois de cada auto-report.
+
+Todo `git push` na `main` também publica de novo. O site gerado fica público pra quem tiver o link; o código e as chaves continuam privados.
+
+Pra ver localmente: `node --env-file=.env.local src/export.mjs` e depois `npx serve site`.

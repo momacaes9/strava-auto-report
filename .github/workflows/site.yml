@@ -1,37 +1,24 @@
-name: Build site
+name: Refresh site
 
-# Manual only: GitHub Pages needs a public repo (or a paid plan) on this account.
-# To turn the automatic triggers back on, restore schedule / workflow_run / push here.
+# Asks Vercel to rebuild the site, which fetches fresh data from Strava.
+# Needs the VERCEL_DEPLOY_HOOK secret (Vercel → Settings → Git → Deploy Hooks).
 on:
+  schedule:
+    - cron: "23 */3 * * *"   # every 3 hours
+  workflow_run:
+    workflows: [Strava auto report]
+    types: [completed]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency: pages
+permissions: {}
 
 jobs:
-  build:
+  refresh:
     runs-on: ubuntu-latest
-    env:
-      HAS_STRAVA: ${{ secrets.STRAVA_REFRESH_TOKEN != '' }}
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - name: Export activities from Strava
-        if: ${{ env.HAS_STRAVA == 'true' }}
-        run: node src/export.mjs
+      - name: Trigger Vercel deploy hook
         env:
-          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
-          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
-          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "VERCEL_DEPLOY_HOOK not set yet, skipping."; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Rebuild requested."
