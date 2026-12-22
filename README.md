@@ -40,3 +40,13 @@ Inspirado na parte de "nomes e descrições automáticos" do [Strava-Dashboard](
 - Custo: uma chamada ao Claude por atividade nova.
 
 Se o Strava invalidar o token ("token refresh failed"), rode `npm run auth` de novo e atualize o segredo `STRAVA_REFRESH_TOKEN`.
+
+## Site (painel de treinos)
+
+`site/` é um painel estático com os seus números do Strava: totais com comparações divertidas, contagem regressiva das provas, cada esporte, volume semanal, mapa de calor dos últimos 365 dias com sequências, zonas de FC, destaques e treinos recentes.
+
+- O workflow **Build site** exporta suas atividades para `site/data.json` e publica no GitHub Pages a cada 3 horas, depois de cada auto-report, e a cada mudança no site.
+- Ative uma vez: **Settings → Pages → Source: GitHub Actions**. Em conta gratuita, o Pages só funciona em repositório público. Os dados publicados ficam visíveis pra quem tiver o link.
+- Sem os segredos do Strava, o site abre com dados de demonstração.
+- Seu nome, suas provas e suas zonas de FC ficam em `site.config.json`.
+- Pra ver localmente: `node --env-file=.env.local src/export.mjs` e depois `npx serve site`.

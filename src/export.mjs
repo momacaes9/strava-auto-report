@@ -1,0 +1,23 @@
+// Builds site/data.json from Strava: every activity since the account started (summary fields only).
+import { writeFileSync, readFileSync } from "node:fs";
+import * as strava from "./strava.mjs";
+import { SPORT } from "./stats.mjs";
+
+const all = [];
+for (let page = 1; page < 60; page++) {
+  const batch = await strava.get(`/athlete/activities?per_page=200&page=${page}`);
+  all.push(...batch);
+  if (batch.length < 200) break;
+}
+const athlete = await strava.get("/athlete");
+const cfg = JSON.parse(readFileSync(new URL("../site.config.json", import.meta.url), "utf8"));
+const acts = all.map((a) => ({
+  id: a.id, n: a.name, s: SPORT(a.sport_type || a.type), d: a.start_date_local,
+  km: +(a.distance / 1000).toFixed(2), mt: a.moving_time, et: a.elapsed_time,
+  el: Math.round(a.total_elevation_gain || 0), hr: a.average_heartrate ? Math.round(a.average_heartrate) : null,
+  w: a.average_watts ? Math.round(a.average_watts) : null, in: !!(a.trainer || /virtual/i.test(a.sport_type || "")),
+}));
+writeFileSync(new URL("../site/data.json", import.meta.url), JSON.stringify({
+  updated: new Date().toISOString(), athlete: { name: cfg.name || athlete.firstname, id: athlete.id, city: athlete.city }, cfg, acts,
+}));
+console.log(`${acts.length} activities exported.`);

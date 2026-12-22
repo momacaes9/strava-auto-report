@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treinos em números</title>
+<meta name="description" content="Painel pessoal de triathlon com dados do Strava: totais, provas, volume semanal, constância, frequência cardíaca e destaques.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e1726;--card:#16223a;--line:#24324f;--ink:#eef3fb;--mute:#9fb0cc;--swim:#38c7f0;--ride:#ffb21f;--run:#ff5c5c;--strength:#a98bff;--other:#7fd6a8;--acc:#c8f04a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 16px}
+nav{position:sticky;top:0;z-index:5;background:rgba(14,23,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:18px;align-items:center;overflow-x:auto;height:56px;white-space:nowrap}
+nav b{font:800 18px Archivo,sans-serif;margin-right:auto}nav a{color:var(--mute);text-decoration:none;font-size:14px}nav a:hover{color:var(--ink)}
+select{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px}
+header{padding:48px 0 32px;background:radial-gradient(1200px 400px at 80% -10%,#1d3d63,transparent)}
+h1{font:800 clamp(34px,6vw,56px)/1.03 Archivo,sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 28px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi small{color:var(--mute);font-size:13px}.kpi div{font:800 40px/1.1 Archivo,sans-serif}.kpi div span{font-size:18px;color:var(--mute);margin-left:4px}.kpi em{font-style:normal;color:var(--acc);font-size:14px}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h2{font:800 30px/1.1 Archivo,sans-serif;margin:0 0 4px}.lead{color:var(--mute);margin:0 0 22px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:3px 0}.row span:first-child{color:var(--mute)}
+.big{font:800 34px Archivo,sans-serif}
+.race{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.count{font:800 48px/1 Archivo,sans-serif;color:var(--acc);text-align:center}.count small{display:block;font:400 13px Inter;color:var(--mute)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:220px;border-bottom:1px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column-reverse;height:100%;cursor:default}.bar i{display:block}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:10px 0}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding-bottom:6px}
+.heat i{width:13px;height:13px;border-radius:3px;background:#1c2944}
+.zones div{display:grid;grid-template-columns:130px minmax(0,1fr) 110px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.zones b{display:block;height:14px;border-radius:7px}
+.tip{color:var(--mute);font-size:14px;min-height:22px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:13px}
+.banner{background:var(--acc);color:#0e1726;text-align:center;font-size:14px;padding:6px}
+footer{color:var(--mute);font-size:13px;padding:32px 0 48px}footer a{color:var(--mute)}
+@media(max-width:600px){.hide-s{display:none}.zones div{grid-template-columns:100px minmax(0,1fr) 92px}}
+</style></head><body>
+<div class="banner" id="demo" hidden>Dados de demonstração: rode o workflow "Build site" para mostrar os seus treinos.</div>
+<nav><div class="w"><b id="brand">Treinos</b><a href="#provas">Provas</a><a href="#esportes">Esportes</a><a href="#volume">Volume</a><a href="#constancia">Constância</a><a href="#fc">FC</a><a href="#destaques">Destaques</a><a href="#recentes">Recentes</a>
+<select id="period" aria-label="Período"></select></div></nav>
+<header><div class="w"><h1 id="name">Treinos em números</h1><p class="sub" id="tag">Natação · Bike · Corrida</p><div class="kpis" id="kpis"></div></div></header>
+<main class="w">
+<section id="provas"><h2>Próximas provas</h2><p class="lead">Contagem regressiva e a carga média das últimas 8 semanas.</p><div class="grid" id="races"></div></section>
+<section id="esportes"><h2>Por esporte</h2><p class="lead">Totais do período. Volume usa tempo decorrido; ritmo e velocidade usam tempo em movimento.</p><div class="grid" id="sports"></div></section>
+<section id="volume"><h2>Volume semanal</h2><p class="lead">Horas por semana, empilhadas por esporte.</p><div class="legend" id="legend"></div><div class="bars" id="bars"></div><div class="axis" id="axis"></div><p class="tip" id="vtip">Passe o dedo ou o mouse numa barra.</p></section>
+<section id="constancia"><h2>Constância</h2><p class="lead">Cada quadrado é um dia dos últimos 365; quanto mais forte, mais tempo treinado.</p><div class="grid" id="streaks" style="margin-bottom:16px"></div><div class="heat" id="heat"></div><p class="tip" id="htip">Passe o dedo ou o mouse num dia.</p></section>
+<section id="fc"><h2>Frequência cardíaca</h2><p class="lead">Tempo em movimento por zona, usando a FC média de cada treino. Ajuste as zonas em site.config.json.</p><div class="zones" id="zones"></div></section>
+<section id="destaques"><h2>Destaques</h2><p class="lead">Os maiores treinos do período.</p><div class="grid" id="highs"></div></section>
+<section id="recentes"><h2>Treinos recentes</h2><p class="lead">Títulos e relatórios escritos automaticamente pelo auto-report.</p><div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Treino</th><th>Distância</th><th>Tempo</th><th class="hide-s">FC</th></tr></thead><tbody id="recent"></tbody></table></div></section>
+</main>
+<footer class="w">Atualizado <span id="upd"></span> · Dados: <a href="https://www.strava.com" rel="noopener">Powered by Strava</a></footer>
+<script>{
+const C={swim:'var(--swim)',ride:'var(--ride)',run:'var(--run)',strength:'var(--strength)',other:'var(--other)'};
+const L={swim:'Natação',ride:'Bike',run:'Corrida',strength:'Força',other:'Outros'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const hm=s=>`${Math.floor(s/3600)}h ${String(Math.round(s%3600/60)).padStart(2,'0')}m`;
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const day=d=>d.slice(0,10);
+const local=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+const fmtD=d=>new Date(d.slice(0,10)+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+
+function demo(){ // believable fake season, used until the real data.json exists
+  const acts=[],now=new Date();let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  for(let i=900;i>=0;i--){const dt=new Date(now-i*864e5);const dow=dt.getDay();
+    const plan=[['swim','run'],['ride'],['run','strength'],['swim'],['ride','run'],['run'],['ride']][dow];
+    for(const s of plan){if(rnd()<.18)continue;const mt=s==='swim'?2400+rnd()*1800:s==='ride'?3600+rnd()*(dow===6?10800:3600):s==='run'?2400+rnd()*(dow===0?4800:2400):1800;
+      const km=s==='swim'?mt/105/10:s==='ride'?mt/3600*(29+rnd()*6):s==='run'?mt/(270+rnd()*50):0;
+      acts.push({id:i*10+acts.length,n:s==='run'&&dow===0?'Longão de domingo':s==='ride'&&dow===6?'Pedal longo com subidas':L[s],s,d:local(dt)+'T07:00:00',km:+km.toFixed(2),mt:Math.round(mt),et:Math.round(mt*1.08),el:s==='ride'?Math.round(km*9):s==='run'?Math.round(km*5):0,hr:s==='strength'?null:Math.round(135+rnd()*35),w:s==='ride'?Math.round(170+rnd()*60):null});}}
+  const y=now.getFullYear()+1;
+  return {demo:true,updated:now.toISOString(),athlete:{name:'Atleta'},cfg:{tagline:'Natação · Bike · Corrida',hrZones:[140,155,168,180],races:[{name:'Meia maratona',place:'São Paulo, SP',date:`${y}-04-12`,detail:'21,1 km de corrida'},{name:'Triathlon 70.3',place:'Florianópolis, SC',date:`${y}-06-07`,detail:'1,9 km natação · 90 km bike · 21,1 km corrida'}]},acts};
+}
+
+let D,acts;
+function periods(){const ys=[...new Set(D.acts.map(a=>a.d.slice(0,4)))].sort().reverse();
+  $('period').innerHTML=[`<option value="12w">Últimas 12 semanas</option>`,...ys.map(y=>`<option value="${y}">${y}</option>`),`<option value="all">Tudo</option>`].join('');
+  $('period').value=ys[0]||'all';}
+function pick(){const v=$('period').value;
+  if(v==='all')return D.acts;
+  if(v==='12w'){const c=local(new Date(Date.now()-84*864e5));return D.acts.filter(a=>day(a.d)>=c);}
+  return D.acts.filter(a=>a.d.startsWith(v));}
+
+function render(){
+  acts=pick();const sum=(xs,k)=>xs.reduce((s,a)=>s+(a[k]||0),0);
+  const km=sum(acts,'km'),et=sum(acts,'et'),el=sum(acts,'el'),days=new Set(acts.map(a=>day(a.d))).size;
+  $('kpis').innerHTML=[['Distância',nf(km),'km',`${nf(km/40075,2)}× a volta na Terra`],['Tempo',nf(et/3600),'h',`${nf(et/3600/24,1)} dias inteiros treinando`],['Altimetria',nf(el),'m',`${nf(el/8849,1)}× o Everest`],['Treinos',nf(acts.length),'',`${days} dias ativos`]]
+    .map(([l,v,u,e])=>`<div class="kpi"><small>${l}</small><div>${v}<span>${u}</span></div><em>${e}</em></div>`).join('');
+  // races
+  const today=local(new Date()),since=local(new Date(Date.now()-56*864e5));
+  const load=D.acts.filter(a=>day(a.d)>=since).reduce((s,a)=>s+a.et,0)/8;
+  const rs=(D.cfg.races||[]).filter(r=>r.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  $('races').innerHTML=rs.length?rs.map((r,i)=>`<div class="card race"><div class="count">${Math.ceil((new Date(r.date+'T12:00')-new Date())/864e5)}<small>dias</small></div><div><h3>${esc(r.name)}</h3><div class="row"><span>${esc(fmtD(r.date))}</span><span>${esc(r.place)}</span></div><div style="color:var(--mute);font-size:14px">${esc(r.detail)}</div>${i===0?`<div class="row"><span>Carga recente</span><b>${hm(load)}/semana</b></div>`:''}</div></div>`).join(''):'<p class="lead">Nenhuma prova futura em site.config.json.</p>';
+  // sports
+  $('sports').innerHTML=Object.keys(L).map(s=>{const xs=acts.filter(a=>a.s===s);if(!xs.length)return'';const k=sum(xs,'km'),mt=sum(xs,'mt');
+    const longest=xs.reduce((b,a)=>a.mt>b.mt?a:b);
+    const pace=s==='run'&&k?`${mmss(mt/k)} /km`:s==='swim'&&k?`${mmss(mt/(k*10))} /100m`:s==='ride'&&mt?`${nf(k/(mt/3600),1)} km/h`:`${Math.round(mt/xs.length/60)} min/sessão`;
+    return `<div class="card"><h3><span class="dot" style="background:${C[s]}"></span>${L[s]}</h3>${k?`<div class="big">${nf(k)} km</div>`:`<div class="big">${hm(sum(xs,'et'))}</div>`}
+    <div class="row"><span>Tempo</span><span>${hm(sum(xs,'et'))}</span></div><div class="row"><span>Treinos</span><span>${xs.length}</span></div><div class="row"><span>Média</span><span>${pace}</span></div>
+    <div class="row"><span>Mais longo</span><span>${hm(longest.mt)}</span></div><div style="font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(longest.n)} · ${esc(fmtD(longest.d))}</div></div>`}).join('');
+  // weekly volume
+  const wk=d=>{const t=new Date(day(d)+'T12:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return local(t)};
+  const W={};acts.forEach(a=>{const k=wk(a.d);(W[k]??={})[a.s]=(W[k][a.s]||0)+a.et});
+  const keys=Object.keys(W).sort(),max=Math.max(1,...keys.map(k=>Object.values(W[k]).reduce((a,b)=>a+b,0)));
+  $('legend').innerHTML=Object.keys(L).map(s=>`<span><span class="dot" style="background:${C[s]}"></span> ${L[s]}</span>`).join('');
+  $('bars').innerHTML=keys.map(k=>`<div class="bar" data-k="${k}">${Object.keys(L).map(s=>W[k][s]?`<i style="height:${W[k][s]/max*100}%;background:${C[s]}"></i>`:'').join('')}</div>`).join('');
+  $('axis').innerHTML=keys.length?`<span>${fmtD(keys[0])}</span><span>pico: ${hm(max)}</span><span>${fmtD(keys.at(-1))}</span>`:'';
+  $('bars').onpointerover=e=>{const b=e.target.closest('.bar');if(!b)return;const w=W[b.dataset.k];
+    $('vtip').textContent=`Semana de ${fmtD(b.dataset.k)}: ${hm(Object.values(w).reduce((a,c)=>a+c,0))} · `+Object.entries(w).map(([s,t])=>`${L[s]} ${hm(t)}`).join(', ');};
+  // heatmap + streaks (always last 365 days)
+  const per={};D.acts.forEach(a=>{const k=day(a.d);per[k]=(per[k]||0)+a.et});
+  const cells=[];const start=new Date();start.setDate(start.getDate()-364-((start.getDay()+6)%7));
+  let cur=0,best=0,rest=0,run=0;
+  for(let t=new Date(start);t<=new Date();t.setDate(t.getDate()+1)){const k=local(t),v=per[k]||0;
+    cells.push(`<i data-k="${k}" style="${v?`background:color-mix(in srgb,var(--acc) ${Math.min(100,20+v/72)}%,#1c2944)`:''}"></i>`);
+    if(v){run++;best=Math.max(best,run)}else{run=0;rest++}}
+  cur=run;
+  $('heat').innerHTML=cells.join('');
+  $('heat').onpointerover=e=>{const k=e.target.dataset?.k;if(!k)return;const xs=D.acts.filter(a=>day(a.d)===k);
+    $('htip').textContent=`${fmtD(k)}: `+(xs.length?xs.map(a=>`${a.n} (${hm(a.mt)})`).join(' · '):'descanso');};
+  $('streaks').innerHTML=[['Sequência atual',`${cur} dias`],['Maior sequência',`${best} dias`],['Dias de descanso',`${rest} de ${cells.length}`]].map(([l,v])=>`<div class="card"><small style="color:var(--mute)">${l}</small><div class="big">${v}</div></div>`).join('');
+  // HR zones
+  const z=D.cfg.hrZones||[140,155,168,180],names=['Z1 · Recuperação','Z2 · Aeróbico','Z3 · Tempo','Z4 · Limiar','Z5 · Máximo'],T=[0,0,0,0,0];
+  acts.filter(a=>a.hr).forEach(a=>{let i=z.findIndex(b=>a.hr<=b);if(i<0)i=4;T[i]+=a.mt});
+  const tot=T.reduce((a,b)=>a+b,0)||1,zc=['#5b8def','#38c7f0','#ffb21f','#ff7a3d','#ff4d6d'];
+  $('zones').innerHTML=T.map((t,i)=>`<div><span>${names[i]}</span><b style="width:${Math.max(1,t/tot*100)}%;background:${zc[i]}"></b><span>${Math.round(t/tot*100)}% · ${Math.round(t/3600)}h</span></div>`).join('');
+  // highlights
+  const top=(s,k)=>acts.filter(a=>!s||a.s===s).sort((a,b)=>b[k]-a[k])[0];
+  $('highs').innerHTML=[['Corrida mais longa',top('run','km'),'km'],['Pedal mais longo',top('ride','km'),'km'],['Natação mais longa',top('swim','km'),'km'],['Mais altimetria',top(null,'el'),'el']].filter(x=>x[1])
+    .map(([l,a,k])=>`<div class="card"><small style="color:var(--mute)">${l}</small><div class="big">${k==='el'?nf(a.el)+' m':nf(a.km,1)+' km'}</div><div>${esc(a.n)}</div><div style="color:var(--mute);font-size:14px">${esc(fmtD(a.d))} · ${hm(a.mt)}</div></div>`).join('');
+  // recent
+  $('recent').innerHTML=[...D.acts].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,12).map(a=>`<tr><td>${esc(fmtD(a.d))}</td><td><span class="dot" style="background:${C[a.s]}"></span> ${esc(a.n)}</td><td>${a.km?nf(a.km,1)+' km':'–'}</td><td>${hm(a.mt)}</td><td class="hide-s">${a.hr??'–'}</td></tr>`).join('');
+}
+
+fetch('data.json').then(r=>r.ok?r.json():Promise.reject()).catch(()=>demo()).then(d=>{
+  D=d;D.cfg??={};$('demo').hidden=!d.demo;
+  $('name').textContent=d.athlete?.name||'Treinos em números';$('brand').textContent=d.athlete?.name||'Treinos';
+  $('tag').textContent=d.cfg.tagline||'Natação · Bike · Corrida';$('upd').textContent=new Date(d.updated).toLocaleString('pt-BR');
+  periods();render();$('period').onchange=render;
+});
+}</script>
+</body></html>

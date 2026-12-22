@@ -1,0 +1,8 @@
+{
+  "name": "momacaes9",
+  "tagline": "Swim · Bike · Run",
+  "races": [
+    { "name": "Minha próxima prova", "place": "Cidade, UF", "date": "2027-05-02", "detail": "21,1 km de corrida" }
+  ],
+  "hrZones": [140, 155, 168, 180]
+}
