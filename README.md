@@ -41,16 +41,25 @@ Inspirado na parte de "nomes e descrições automáticos" do [Strava-Dashboard](
 
 Se o Strava invalidar o token ("token refresh failed"), rode `npm run auth` de novo e atualize o segredo `STRAVA_REFRESH_TOKEN`.
 
-## Site (painel de treinos)
+## Site: Ágora dos treinos
 
-`site/` é um painel estático com os seus números do Strava: totais com comparações divertidas, contagem regressiva das provas, cada esporte, volume semanal, mapa de calor dos últimos 365 dias com sequências, zonas de FC, destaques e treinos recentes. Seu nome, suas provas e suas zonas de FC ficam em `site.config.json`.
+`site/` é um painel em azul Carolina e branco, com tema grego. Mostra totais, a contagem regressiva pra próxima prova e a meta do 70.3, constância (mapa de dias), volume semanal/mensal, cada esporte, rotina (horário, dia da semana, meses), coração (zonas, ritmo × FC, FC por mês, eficiência aeróbica), recordes, geografia (mapa) e treinos recentes. Unidade km/mi no topo.
+
+Nome, provas, meta, zonas de FC e lugares (com coordenadas) ficam em `site.config.json`.
+
+### Dados
+
+- **Garmin (hoje):** exporte em Garmin Connect → Atividades → Exportar CSV, salve como `data/garmin-activities.csv` e rode `node scripts/garmin-import.mjs`. Isso gera `site/data.json`. Faça commit e push.
+- **Strava (depois):** com as chaves do Strava na Vercel, cada build gera `site/data.json` direto do Strava.
+
+### Login
+
+O site inteiro fica atrás de uma página de senha (`/login`). A senha **não fica no código**: cadastre a variável `SITE_PASSWORD` na Vercel. O login vale 30 dias por aparelho; trocar a senha desconecta todo mundo.
 
 ### Publicar na Vercel (o repositório continua privado)
 
-1. Em https://vercel.com/new, importe `strava-auto-report`. O `vercel.json` já diz tudo (sem framework, saída em `site/`); não mude nada.
-2. Em **Settings → Environment Variables**, cadastre `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e `STRAVA_REFRESH_TOKEN` (marque como Sensitive) e faça **Redeploy**. Sem elas, o site sai com dados de demonstração.
-3. Pra manter os dados frescos: em **Settings → Git → Deploy Hooks**, crie um hook pra `main`, copie a URL e salve como segredo `VERCEL_DEPLOY_HOOK` no GitHub (Settings → Secrets and variables → Actions). O workflow **Refresh site** chama esse hook a cada 3 horas e depois de cada auto-report.
+1. Em https://vercel.com/new, importe `strava-auto-report`. O `vercel.json` já configura tudo; não mude nada.
+2. Em **Settings → Environment Variables**, cadastre `SITE_PASSWORD` (obrigatória) e, quando tiver, `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e `STRAVA_REFRESH_TOKEN`. Marque como Sensitive e faça **Redeploy**.
+3. Pra atualizar sozinho: em **Settings → Git → Deploy Hooks**, crie um hook pra `main` e salve a URL como segredo `VERCEL_DEPLOY_HOOK` no GitHub. O workflow **Refresh site** chama o hook a cada 3 horas.
 
-Todo `git push` na `main` também publica de novo. O site gerado fica público pra quem tiver o link; o código e as chaves continuam privados.
-
-Pra ver localmente: `node --env-file=.env.local src/export.mjs` e depois `npx serve site`.
+Pra ver localmente (sem login): `npx serve site`.

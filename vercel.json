@@ -3,5 +3,6 @@
   "framework": null,
   "installCommand": "npm ci",
   "buildCommand": "node scripts/build-site.mjs",
-  "outputDirectory": "site"
+  "outputDirectory": "site",
+  "cleanUrls": true
 }

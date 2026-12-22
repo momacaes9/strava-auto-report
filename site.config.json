@@ -1,8 +1,16 @@
 {
-  "name": "momacaes9",
-  "tagline": "Swim · Bike · Run",
+  "name": "Monica",
+  "handle": "momacaes9",
+  "tagline": "Natação · Bike · Corrida · desde 2026",
+  "goal": { "title": "IRONMAN 70.3 antes dos 20", "detail": "1,9 km natação · 90 km bike · 21,1 km corrida" },
   "races": [
-    { "name": "Minha próxima prova", "place": "Cidade, UF", "date": "2027-05-02", "detail": "21,1 km de corrida" }
+    { "name": "Sydney Half Marathon", "place": "Sydney, Austrália", "date": "2027-05-16", "detail": "21,1 km · próxima corrida", "note": "confirme a data em site.config.json" }
   ],
-  "hrZones": [140, 155, 168, 180]
+  "hrZones": [140, 155, 168, 180],
+  "places": {
+    "Sao Paulo": [-23.5505, -46.6333, "Brasil"],
+    "Chapel Hill": [35.9132, -79.0558, "Estados Unidos"],
+    "Vance County": [36.3646, -78.4084, "Estados Unidos"]
+  },
+  "home": "Chapel Hill"
 }
