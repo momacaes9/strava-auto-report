@@ -1,0 +1,15 @@
+{
+  "name": "strava-auto-report",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gives each new Strava activity a creative title and a smart training report, written by Claude in your own style.",
+  "scripts": {
+    "auth": "node --env-file-if-exists=.env.local scripts/auth.mjs",
+    "run": "node --env-file-if-exists=.env.local src/run.mjs",
+    "dry": "DRY_RUN=1 node --env-file-if-exists=.env.local src/run.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20.12" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.24.0" }
+}
