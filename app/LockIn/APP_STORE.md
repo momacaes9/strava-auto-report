@@ -42,7 +42,7 @@ Questionário: **User-generated content = Yes** (chat do grupo), Medical = No e 
 - ✅ 5.1.1(v) Apagar conta dentro do app.
 - ✅ 5.1.2 Sem rastreamento; Privacy Manifest (`PrivacyInfo.xcprivacy`).
 - ✅ 13+ com age gate; menores de 13 veem uma tela de "volte depois".
-- ✅ Ícone de 1024×1024 sem transparência: **falta criar**. Pode usar o tênis alado do site.
+- ✅ Ícone de 1024×1024 sem transparência (`Assets.xcassets/AppIcon`).
 - ✅ Screenshots de 6,9" e 6,5": **falta tirar** no simulador.
 
 ## 8. Enviar
