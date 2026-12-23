@@ -92,3 +92,12 @@ python3 strava_sync.py --dry     # testa: mostra os treinos e as previsões sem 
 python3 strava_sync.py           # envia pro site
 ./install_daily.sh               # roda sozinho todo dia às 12:00
 ```
+
+### Agente pelo seu Chrome (recomendado, sem login novo)
+
+Usa o Google Chrome do seu Mac, que já está logado no Strava, via automação do Mac (AppleScript). Faz a análise com scikit-learn e manda pro site.
+
+1. No Chrome: menu **View → Developer → Allow JavaScript from Apple Events**.
+2. `cd agent && pip3 install scikit-learn numpy requests`
+3. `python3 mac_sync.py --setup`, depois `python3 mac_sync.py --dry` (o Mac pede pra deixar o Terminal controlar o Chrome: clique OK)
+4. `./install_daily.sh mac` agenda pra todo dia às 12:00 (o Chrome abre a página sozinho).
