@@ -69,7 +69,7 @@ def main():
         CONF.write_text(json.dumps({"password": getpass.getpass("Site password (the one for Edit): ")})); CONF.chmod(stat.S_IRUSR | stat.S_IWUSR)
         print("Saved. Now: python3 mac_sync.py --dry"); return
     acts = scrape(); model = analyze(acts)
-    print(f"{len(acts)} activities read from Chrome.")
+    print(f"{len(acts)} activities read from the browser.")
     if model:
         print(f"scikit-learn: {model['runs']} runs, {model['outliers']} outliers, trend {model['trend']:+} s/km/month")
         for p in model["predict"]:
