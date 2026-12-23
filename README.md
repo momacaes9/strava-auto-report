@@ -95,7 +95,7 @@ python3 strava_sync.py           # envia pro site
 
 ### Agente pelo seu Chrome (recomendado, sem login novo)
 
-Usa o Google Chrome do seu Mac, que já está logado no Strava, via automação do Mac (AppleScript). Faz a análise com scikit-learn e manda pro site.
+Usa o Safari (padrão) ou o Chrome (`BROWSER=chrome`) do seu Mac, que já está logado no Strava, via automação do Mac (AppleScript). Faz a análise com scikit-learn e manda pro site.
 
 1. No Chrome: menu **View → Developer → Allow JavaScript from Apple Events**.
 2. `cd agent && pip3 install scikit-learn numpy requests`

@@ -20,18 +20,27 @@ def osa(script):
     if r.returncode:
         msg = r.stderr.strip()
         if "JavaScript" in msg and "Apple Events" in msg or "-1743" in msg or "not allowed" in msg.lower():
-            sys.exit("Turn on Chrome > View > Developer > Allow JavaScript from Apple Events (and allow Terminal to control Chrome in System Settings > Privacy > Automation).")
+            sys.exit("Safari: Settings > Advanced > Show features for web developers, then Develop > Developer Settings > Allow JavaScript from Apple Events. (Chrome: View > Developer > Allow JavaScript from Apple Events.) Also allow Terminal in System Settings > Privacy > Automation.")
         sys.exit("Chrome automation failed: " + msg)
     return r.stdout.strip()
 
 
+import os
+SAFARI = os.environ.get("BROWSER", "safari").lower() == "safari"
+
+
 def js(code):
     code = code.replace("\\", "\\\\").replace('"', '\\"')
+    if SAFARI:
+        return osa(f'tell application "Safari" to do JavaScript "{code}" in current tab of window 1')
     return osa(f'tell application "Google Chrome" to tell active tab of window 1 to execute javascript "{code}"')
 
 
 def scrape(pages=30):
-    osa(f'tell application "Google Chrome"\nif (count of windows) = 0 then make new window\nset URL of active tab of window 1 to "{TRAINING}"\nend tell')
+    if SAFARI:
+        osa(f'tell application "Safari"\nactivate\nif (count of windows) = 0 then make new document\nset URL of current tab of window 1 to "{TRAINING}"\nend tell')
+    else:
+        osa(f'tell application "Google Chrome"\nif (count of windows) = 0 then make new window\nset URL of active tab of window 1 to "{TRAINING}"\nend tell')
     rows = []
     for _ in range(pages):
         for _ in range(30):
