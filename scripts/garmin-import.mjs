@@ -1,6 +1,6 @@
 // Turns a Garmin Connect "Activities.csv" export into site/data.json.
 // Usage: node scripts/garmin-import.mjs data/garmin-activities.csv
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { attachGpx } from "./gpx.mjs";
 
 const file = process.argv[2] || "data/garmin-activities.csv";
@@ -43,18 +43,32 @@ const acts = parseCSV(readFileSync(file, "utf8")).map((r, i) => {
   };
 }).map((a) => ({ ...a, ll: a.city && cfg.places?.[a.city] ? cfg.places[a.city].slice(0, 2) : null })).filter((a) => a.mt);
 
-// Strava wins over Garmin: same sport within 2 h -> take Strava's name, distance and time.
-const sv = JSON.parse(readFileSync("data/strava-activities.json", "utf8"));
+// The Strava training list (data/strava-training.tsv) is the source of truth: every activity with its link.
+// Start hour, place and treadmill flag come from data/strava-activities.json (read from the app) when the name and day match.
+const { dedupe } = await import("../site/strava-parse.js");
+const SP = { run: "run", "trail run": "run", ride: "ride", swim: "swim", walk: "walk", hike: "walk", "weight training": "strength", workout: "other", yoga: "other" };
 const T = (x) => x?.split(":").reduce((a, b) => a * 60 + +b, 0);
 const llOf = (c) => (c && cfg.places?.[c] ? cfg.places[c].slice(0, 2) : null);
-let next = 1000;
-for (const m of sv.acts) {
-  const t = Date.parse(m.d), hit = acts.find((a) => a.s === m.s && Math.abs(Date.parse(a.d) - t) < 2 * 3600e3);
-  const f = { n: m.n, s: m.s, src: "Strava", ...(m.km != null && { km: m.km }), ...(m.t && { mt: T(m.t) }), ...(m.cal && { cal: m.cal }), ...(m.hr && { hr: m.hr }), ...(m.note && { note: m.note }), ...(m.in && { in: true }), ...(m.city && { city: m.city, ll: llOf(m.city) }), ...(m.n && { n: m.n }) };
-  if (hit) { Object.assign(hit, f); if (hit.et < hit.mt) hit.et = hit.mt; }
-  else if (f.mt) acts.push({ id: next++, d: m.d, km: 0, el: 0, hr: null, ...f, et: f.mt, ll: f.ll ?? llOf(m.city) });
+const sv = JSON.parse(readFileSync("data/strava-activities.json", "utf8"));
+const list = dedupe(readFileSync("data/strava-training.tsv", "utf8").trim().split("\n").map((l) => {
+  const [sp, date, n, id, t, km, el] = l.split("\t"); const [m, d, y] = date.split("/");
+  const day = `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  return { id: +id, url: `https://www.strava.com/activities/${id}`, n, s: SP[sp.toLowerCase()] || "other", day, d: `${day}T12:00`, km: +km, mt: T(t), et: T(t), el: +el, src: "Strava" };
+}));
+const norm = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
+for (const a of list) {
+  const m = sv.acts.find((v) => v.d.slice(0, 10) === a.day && (norm(v.n) === norm(a.n) || (v.s === a.s && Math.abs((v.km || 0) - a.km) < 0.1)));
+  const g = acts.find((x) => x.d.slice(0, 10) === a.day && x.s === a.s && Math.abs(x.km - a.km) < Math.max(0.3, a.km * 0.08));
+  if (m) { a.d = m.d; if (m.city) a.city = m.city; if (m.in) a.in = true; if (m.hr) a.hr = m.hr; if (m.cal) a.cal = m.cal; }
+  if (g) { for (const k of ["hr", "mx", "cal", "cad", "te"]) if (g[k] != null && a[k] == null) a[k] = g[k]; if (!m) a.d = g.d; if (!a.city && g.city) a.city = g.city; }
+  a.ll = llOf(a.city);
+  delete a.day;
 }
+const used = new Set();
+for (const a of list) { const i = acts.findIndex((x, k) => !used.has(k) && x.d.slice(0, 10) === a.d.slice(0, 10) && x.s === a.s && Math.abs(x.km - a.km) < Math.max(0.3, a.km * 0.08)); if (i >= 0) used.add(i); }
+const garminOnly = acts.filter((x, k) => !used.has(k) && x.d < "2026-12-23" && !list.some((a) => a.d.slice(0, 10) === x.d.slice(0, 10) && a.s === x.s));
+acts.splice(0, acts.length, ...list, ...garminOnly);
 acts.sort((a, b) => a.d.localeCompare(b.d));
 attachGpx(acts);
-writeFileSync("site/data.json", JSON.stringify({ updated: new Date().toISOString(), source: "Strava + Garmin", athlete: { name: cfg.name }, cfg, strava: sv.profile, acts }));
+writeFileSync("site/data.json", JSON.stringify({ updated: new Date().toISOString(), source: "Strava + Garmin", athlete: { name: cfg.name }, cfg, strava: sv.profile, synced: process.env.SYNCED_AT || statSync("data/strava-training.tsv").mtime.toISOString(), acts }));
 console.log(`${acts.length} activities from ${file} -> site/data.json`);

@@ -69,3 +69,13 @@ Pra atualizar sozinho: em **Settings → Git → Deploy Hooks**, crie um hook pr
 - `/photos` mostra as fotos dos seus treinos no Strava.
 - Na Agenda, depois da senha, o **Coach** compara o último treino com seu histórico e sugere ajustes para as próximas 2 semanas. Precisa de `ANTHROPIC_API_KEY` na Vercel.
 - Tudo isso precisa de `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e `STRAVA_REFRESH_TOKEN` na Vercel (o token sai de `npm run auth`).
+
+### Sincronizar com o Strava (grátis)
+
+A API do Strava é paga, então a sincronização é por copiar e colar:
+
+1. No site, clique em **Edit** na agenda e digite a senha. Aparece **Sync now** no topo, ao lado de "Synced with Strava".
+2. Abra https://www.strava.com/athlete/training no computador, selecione a lista e copie.
+3. Cole no Sync e clique em **Sync**. Os treinos novos entram na hora e ficam salvos no Blob.
+
+`data/strava-training.tsv` guarda a lista completa (103 treinos em 23/12/2026) usada no build.
