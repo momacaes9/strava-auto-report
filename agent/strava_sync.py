@@ -74,10 +74,20 @@ def dedupe(acts):
     return keep
 
 
+def open_browser(p, headless):
+    """Use the real Google Chrome when it is installed: Google sign-in refuses Playwright's own Chromium."""
+    opts = dict(headless=headless, viewport={"width": 1280, "height": 900},
+                args=["--disable-blink-features=AutomationControlled"], ignore_default_args=["--enable-automation"])
+    try:
+        return p.chromium.launch_persistent_context(str(PROFILE), channel="chrome", **opts)
+    except Exception:
+        return p.chromium.launch_persistent_context(str(PROFILE), **opts)
+
+
 def scrape(headless=True, pages=30):
     rows = []
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(str(PROFILE), headless=headless, viewport={"width": 1280, "height": 900})
+        ctx = open_browser(p, headless)
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.goto(TRAINING, wait_until="domcontentloaded")
         if "login" in page.url:
@@ -148,10 +158,12 @@ def main():
 
     if args.setup:
         with sync_playwright() as p:
-            ctx = p.chromium.launch_persistent_context(str(PROFILE), headless=False)
+            ctx = open_browser(p, False)
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
             page.goto("https://www.strava.com/login")
-            input("Log in to Strava in the window that opened, then press Enter here… ")
+            print("Log in to Strava in the window that opened.")
+            print("If Google blocks the sign-in, use 'Log in with email' instead (Strava > Forgot password creates one for your Google account).")
+            input("When you see your Strava dashboard, press Enter here… ")
             ctx.close()
         pw = getpass.getpass("Site password (the one for Edit): ")
         CONF.write_text(json.dumps({"password": pw}))
