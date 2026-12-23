@@ -79,3 +79,16 @@ A API do Strava é paga, então a sincronização é por copiar e colar:
 3. Cole no Sync e clique em **Sync**. Os treinos novos entram na hora e ficam salvos no Blob.
 
 `data/strava-training.tsv` guarda a lista completa (103 treinos em 23/12/2026) usada no build.
+
+### Agente no seu Mac (sync automático às 12h + scikit-learn)
+
+O agente abre o Strava no seu computador, já logado, lê todos os treinos e manda pro site. Ele também usa scikit-learn: IsolationForest acha os outliers, como esteira e GPS errado, e HuberRegressor prevê seus tempos de 5k, 10k e meia, que aparecem no card da prova.
+
+```bash
+cd agent
+pip3 install -r requirements.txt && python3 -m playwright install chromium
+python3 strava_sync.py --setup   # abre o Strava: faça login uma vez e digite a senha do site
+python3 strava_sync.py --dry     # testa: mostra os treinos e as previsões sem enviar
+python3 strava_sync.py           # envia pro site
+./install_daily.sh               # roda sozinho todo dia às 12:00
+```

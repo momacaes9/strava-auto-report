@@ -1,0 +1,4 @@
+playwright>=1.48
+scikit-learn>=1.5
+numpy>=1.26
+requests>=2.32
