@@ -1,0 +1,43 @@
+# Generates LockIn.xcodeproj:  brew install xcodegen && xcodegen
+name: LockIn
+options: { bundleIdPrefix: app.lockin, deploymentTarget: { iOS: "17.0" } }
+packages:
+  LockInCore: { path: . }
+targets:
+  LockIn:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies: [{ package: LockInCore }]
+    entitlements:
+      path: App/Resources/LockIn.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.icloud-container-identifiers: [iCloud.app.lockin]
+        com.apple.developer.icloud-services: [CloudKit]
+        aps-environment: development
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Lock In
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSHealthShareUsageDescription: "Lock In reads your workouts (type, date, duration and distance) to show your streak, stats and challenges. Routes and heart rate stay on your iPhone."
+        NSHealthUpdateUsageDescription: "Lock In does not write to Apple Health."
+        CKSharingSupported: true
+        UIBackgroundModes: [remote-notification]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.lockin
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.10"
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+schemes:
+  LockIn:
+    build: { targets: { LockIn: all } }
+    run: { config: Debug, storeKitConfiguration: App/Resources/Products.storekit }
+    test: { targets: [{ package: LockInCore/LockInCoreTests }] }
