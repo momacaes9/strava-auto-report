@@ -1,7 +1,13 @@
-// Vercel build: exports your Strava activities into site/data.json.
-// Without Strava keys the site ships with demo data instead of failing.
+// Vercel build. site/data.json in the repo already holds your activities (Strava list + Garmin + the daily Mac sync).
+// If Strava API keys are set, try a fresh export; if Strava refuses (the API is paid), keep the committed data
+// instead of failing the deploy.
 if (!process.env.STRAVA_REFRESH_TOKEN) {
-  console.log("No STRAVA_REFRESH_TOKEN: publishing with demo data.");
+  console.log("No Strava API keys: publishing site/data.json from the repo.");
 } else {
-  await import("../src/export.mjs");
+  try {
+    await import("../src/export.mjs");
+  } catch (e) {
+    console.warn(`Strava export skipped (${e.message}). Publishing site/data.json from the repo.`);
+    process.exitCode = 0;
+  }
 }
