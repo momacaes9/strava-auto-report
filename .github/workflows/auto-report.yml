@@ -1,8 +1,11 @@
 name: Strava auto report
 
+# Paused: this needs the Strava API (paid), which this account doesn't have, so every run failed
+# with "token refresh failed (400)". The dashboard now syncs from the Mac agent / Sync button instead.
+# To turn it back on, add STRAVA_* and ANTHROPIC_API_KEY secrets and restore the schedule:
+#   schedule:
+#     - cron: "17,47 * * * *"
 on:
-  schedule:
-    - cron: "17,47 * * * *"   # every 30 min
   workflow_dispatch:
     inputs:
       dry_run:
